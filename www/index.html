@@ -1,159 +1,196 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Pantau Anak Kids - Perangkat Anak</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background: #eff6ff; color: #1e293b; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
-        .card { background: #ffffff; border-radius: 20px; padding: 24px; max-width: 400px; width: 100%; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08); text-align: center; }
-        .icon-circle { width: 64px; height: 64px; background: #dbeafe; color: #2563eb; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; margin: 0 auto 14px; }
-        h1 { font-size: 20px; font-weight: 800; margin-bottom: 6px; color: #0f172a; }
-        p { font-size: 13px; color: #64748b; line-height: 1.5; }
-        .code-box { background: #f1f5f9; color: #2563eb; font-family: monospace; font-size: 32px; font-weight: 800; letter-spacing: 6px; padding: 14px; border-radius: 14px; margin: 16px 0; border: 2px dashed #93c5fd; }
-        .msg-box { background: #fef3c7; border-left: 4px solid #f59e0b; color: #92400e; padding: 12px; border-radius: 10px; text-align: left; margin-top: 14px; }
-        .msg-title { font-weight: 700; font-size: 12px; margin-bottom: 4px; }
-        .status-pill { display: inline-block; margin-top: 14px; font-size: 11px; background: #f1f5f9; color: #475569; padding: 6px 12px; border-radius: 999px; }
-        .config-toggle { margin-top: 16px; font-size: 12px; color: #2563eb; cursor: pointer; text-decoration: underline; }
-        .config-panel { margin-top: 10px; text-align: left; background: #f8fafc; padding: 12px; border-radius: 12px; border: 1px solid #e2e8f0; }
-        input { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 12px; margin-top: 6px; }
-        button { width: 100%; margin-top: 8px; background: #2563eb; color: #fff; border: none; padding: 10px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; }
-        .hidden { display: none !important; }
-        /* Layar Terkunci */
-        .lock-overlay { position: fixed; inset: 0; background: #0f172a; color: #ffffff; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
-        .lock-overlay h2 { font-size: 24px; margin: 16px 0 8px; }
-        .lock-overlay p { color: #94a3b8; max-width: 300px; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Pantau Anak Kids</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 0; }
+    body { background: #eff6ff; color: #1e293b; min-height: 100vh; padding: 20px; text-align: center; }
+    .card { background: #ffffff; border-radius: 20px; padding: 22px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); margin-top: 10px; }
+    h1 { font-size: 20px; color: #1d4ed8; margin-bottom: 6px; }
+    .code-box { background: #f1f5f9; color: #2563eb; font-size: 28px; font-weight: 800; letter-spacing: 6px; padding: 14px; border-radius: 12px; margin: 14px 0; border: 2px dashed #93c5fd; }
+    input { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 13px; margin-top: 8px; }
+    button { width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-sos { background: #dc2626; color: #fff; font-size: 16px; padding: 16px; margin-top: 18px; }
+    .msg-box { background: #fef3c7; border-left: 4px solid #f59e0b; padding: 12px; border-radius: 8px; text-align: left; margin-top: 14px; }
+    .cam-box { background: #e0f2fe; border: 1px solid #38bdf8; padding: 14px; border-radius: 12px; margin-top: 14px; }
+    .lock-overlay { position: fixed; inset: 0; background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; z-index: 9999; }
+    .hidden { display: none !important; }
+    video { width: 100%; max-height: 220px; border-radius: 10px; margin-top: 10px; background: #000; }
+  </style>
 </head>
 <body>
-    <div class="card">
-        <div class="icon-circle">🛡️</div>
-        <h1>Perlindungan Keluarga</h1>
-        <p>Masukkan kode 6 digit ini di aplikasi <b>Pantau Anak Pro</b> pada HP Orang Tua:</p>
-        
-        <div id="device-code" class="code-box">------</div>
+  <div class="card">
+    <h1>🛡️ Perlindungan Keluarga</h1>
+    <p style="font-size:13px; color:#64748b;">Masukkan kode 6 digit ini di aplikasi <b>Pantau Anak Pro</b></p>
 
-        <div id="pesan-box" class="msg-box hidden">
-            <div class="msg-title">📩 Pesan dari Orang Tua:</div>
-            <div id="isi-pesan" style="font-size: 14px; font-weight: 600;"></div>
-        </div>
+    <div id="deviceCode" class="code-box">------</div>
+    <p id="gpsStatus" style="font-size:12px; color:#059669;">📍 Menyiapkan GPS...</p>
 
-        <div id="status-text" class="status-pill">Mode Simulasi Lokal Aktif</div>
-
-        <div class="config-toggle" onclick="toggleConfig()">⚙️ Pengaturan Koneksi Online (Firebase)</div>
-        <div id="config-panel" class="config-panel hidden">
-            <label style="font-size: 11px; font-weight: 700; color: #475569;">URL Firebase Realtime Database:</label>
-            <input type="url" id="firebase-url" placeholder="https://nama-proyek-default-rtdb.firebaseio.com">
-            <button onclick="simpanFirebase()">Simpan & Aktifkan Mode Online</button>
-        </div>
+    <div id="pesanBox" class="msg-box hidden">
+      <div style="font-size:11px; font-weight:bold; color:#b45309;">📩 PESAN DARI ORANG TUA:</div>
+      <div id="isiPesan" style="font-size:15px; font-weight:600; margin-top:4px;"></div>
     </div>
 
-    <div id="lock-screen" class="lock-overlay hidden">
-        <div style="font-size: 64px;">🔒</div>
-        <h2>Waktu Layar Habis</h2>
-        <p>Perangkat ini sedang dikunci sementara oleh Orang Tua. Silakan beristirahat atau hubungi orang tua Anda.</p>
-        <div id="lock-msg" style="margin-top: 20px; background: #1e293b; padding: 12px 16px; border-radius: 10px; font-size: 13px; color: #fbbf24;" class="hidden"></div>
+    <div id="camRequestBox" class="cam-box hidden">
+      <p style="font-size:13px; font-weight:bold; color:#0369a1;">📷 Orang tua meminta foto konfirmasi sekitar</p>
+      <video id="videoPreview" autoplay playsinline class="hidden"></video>
+      <canvas id="photoCanvas" class="hidden"></canvas>
+      <button class="btn-blue" id="btnBukaKamera" onclick="mulaiKamera()">Buka Kamera & Kirim Foto</button>
     </div>
 
-    <script>
-        let deviceCode = localStorage.getItem('child_device_code');
-        if (!deviceCode) {
-            deviceCode = Math.floor(100000 + Math.random() * 900000).toString();
-            localStorage.setItem('child_device_code', deviceCode);
-        }
-        document.getElementById('device-code').innerText = deviceCode;
+    <div style="margin-top:16px; border-top:1px solid #e2e8f0; padding-top:12px; text-align:left;">
+      <label style="font-size:12px; color:#64748b;">Server Database Aktif:</label>
+      <input type="url" id="fbUrl" value="https://firebasedatabase.app">
+      <button class="btn-blue" onclick="simpanServer()">Simpan & Perbarui Server</button>
+    </div>
 
-        let fbUrl = localStorage.getItem('child_fb_url') || '';
-        if (fbUrl) {
-            document.getElementById('firebase-url').value = fbUrl;
-            document.getElementById('status-text').innerText = '🌐 Mode Online Firebase Aktif';
-        }
+    <button class="btn-sos" onclick="kirimSOS()">🚨 KIRIM SINYAL DARURAT (SOS)</button>
+  </div>
 
-        function toggleConfig() {
-            document.getElementById('config-panel').classList.toggle('hidden');
-        }
+  <div id="lockScreen" class="lock-overlay hidden">
+    <div style="font-size:48px;">🔒</div>
+    <h2 style="margin:12px 0 6px;">Waktu Istirahat / Layar Dikunci</h2>
+    <p style="font-size:14px; color:#94a3b8; max-width:280px;">Perangkat sedang dikunci sementara oleh Orang Tua.</p>
+  </div>
 
-        function simpanFirebase() {
-            fbUrl = document.getElementById('firebase-url').value.trim().replace(/\/$/, '');
-            localStorage.setItem('child_fb_url', fbUrl);
-            document.getElementById('status-text').innerText = fbUrl ? '🌐 Mode Online Firebase Aktif' : 'Mode Simulasi Lokal Aktif';
-            alert(fbUrl ? 'Koneksi Online Firebase disimpan!' : 'Kembali ke Mode Simulasi Lokal.');
-        }
+  <script>
+    const DEFAULT_FB_URL = "https://firebasedatabase.app";
+    let myCode = localStorage.getItem('anak_code');
+    if (!myCode) {
+      myCode = Math.floor(100000 + Math.random() * 900000).toString();
+      localStorage.setItem('anak_code', myCode);
+    }
+    document.getElementById('deviceCode').innerText = myCode;
 
-        async function patchStatus(patch) {
-            if (!fbUrl) {
-                const raw = localStorage.getItem('pantau_device_' + deviceCode);
-                const cur = raw ? JSON.parse(raw) : {};
-                localStorage.setItem('pantau_device_' + deviceCode, JSON.stringify({ ...cur, ...patch }));
-            } else {
-                try {
-                    await fetch(`${fbUrl}/devices/${deviceCode}.json`, {
-                        method: 'PATCH',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(patch)
-                    });
-                } catch (e) {}
-            }
-        }
+    let streamObj = null, syncTimer = null;
 
-        async function checkCommands() {
-            let data = null;
-            if (!fbUrl) {
-                const raw = localStorage.getItem('pantau_device_' + deviceCode);
-                data = raw ? JSON.parse(raw) : null;
-            } else {
-                try {
-                    const res = await fetch(`${fbUrl}/devices/${deviceCode}.json`);
-                    data = await res.json();
-                } catch (e) {}
-            }
-            if (!data) return;
+    window.onload = () => {
+      const savedUrl = localStorage.getItem('anak_fb_url') || DEFAULT_FB_URL;
+      localStorage.setItem('anak_fb_url', savedUrl);
+      document.getElementById('fbUrl').value = savedUrl;
+      mulaiGPS();
+      mulaiSinkron();
+    };
 
-            const lockScreen = document.getElementById('lock-screen');
-            if (data.locked) {
-                lockScreen.classList.remove('hidden');
-            } else {
-                lockScreen.classList.add('hidden');
-            }
+    function simpanServer() {
+      const url = document.getElementById('fbUrl').value.trim();
+      if (!url.startsWith('http')) {
+        alert('Masukkan URL Firebase yang valid.');
+        return;
+      }
+      localStorage.setItem('anak_fb_url', url);
+      alert('Koneksi server diperbarui!');
+      mulaiSinkron();
+    }
 
-            if (data.message) {
-                document.getElementById('pesan-box').classList.remove('hidden');
-                document.getElementById('isi-pesan').innerText = data.message;
-                const lockMsg = document.getElementById('lock-msg');
-                lockMsg.classList.remove('hidden');
-                lockMsg.innerText = 'Pesan Orang Tua: ' + data.message;
-            }
-        }
+    function getBaseUrl() {
+      const url = (localStorage.getItem('anak_fb_url') || DEFAULT_FB_URL).replace(/\/$/, '');
+      return `${url}/devices/${myCode}`;
+    }
 
-        // Kirim status awal
-        patchStatus({ online: true, lastSeen: new Date().toLocaleTimeString('id-ID') });
+    function mulaiGPS() {
+      if ('geolocation' in navigator) {
+        navigator.geolocation.watchPosition((pos) => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lng = pos.coords.longitude.toFixed(6);
+          document.getElementById('gpsStatus').innerText = `📍 GPS Aktif (${lat}, ${lng})`;
+          kirimKeFirebase({ lat, lng, updatedAt: new Date().toLocaleTimeString('id-ID') });
+        }, () => {
+          document.getElementById('gpsStatus').innerText = '⚠️ Aktifkan izin lokasi di pengaturan HP';
+        }, { enableHighAccuracy: true });
+      }
+    }
 
-        // Pantau baterai
-        if ('getBattery' in navigator) {
-            navigator.getBattery().then(bat => {
-                const sendBat = () => patchStatus({ battery: Math.round(bat.level * 100) });
-                sendBat();
-                bat.addEventListener('levelchange', sendBat);
-            });
+    async function kirimKeFirebase(obj) {
+      try {
+        await fetch(`${getBaseUrl()}.json`, {
+          method: 'PATCH',
+          body: JSON.stringify(obj)
+        });
+      } catch (e) {}
+    }
+
+    async function kirimSOS() {
+      await kirimKeFirebase({ sos: true });
+      alert('🚨 Sinyal Darurat (SOS) terkirim ke HP Orang Tua!');
+    }
+
+    function bunyikanAlarm() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => osc.stop(), 1500);
+      } catch (e) {}
+    }
+
+    async function mulaiKamera() {
+      const video = document.getElementById('videoPreview');
+      try {
+        streamObj = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        video.srcObject = streamObj;
+        video.classList.remove('hidden');
+        setTimeout(() => ambilDanKirimFoto(), 2000);
+      } catch (e) {
+        alert('Izin kamera ditolak atau tidak tersedia.');
+      }
+    }
+
+    async function ambilDanKirimFoto() {
+      const video = document.getElementById('videoPreview');
+      const canvas = document.getElementById('photoCanvas');
+      canvas.width = 320;
+      canvas.height = 240;
+      canvas.getContext('2d').drawImage(video, 0, 0, 320, 240);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.6);
+
+      if (streamObj) streamObj.getTracks().forEach(t => t.stop());
+      video.classList.add('hidden');
+      document.getElementById('camRequestBox').classList.add('hidden');
+
+      await kirimKeFirebase({ photo: dataUrl, reqCamera: false });
+      alert('✅ Foto konfirmasi terkirim ke Orang Tua.');
+    }
+
+    function mulaiSinkron() {
+      if (syncTimer) clearInterval(syncTimer);
+      cekPerintah();
+      syncTimer = setInterval(cekPerintah, 4000);
+    }
+
+    async function cekPerintah() {
+      try {
+        const res = await fetch(`${getBaseUrl()}.json`);
+        const data = await res.json();
+        if (!data) return;
+
+        if (data.locked) {
+          document.getElementById('lockScreen').classList.remove('hidden');
         } else {
-            patchStatus({ battery: 85 });
+          document.getElementById('lockScreen').classList.add('hidden');
         }
 
-        // Pantau GPS
-        if ('geolocation' in navigator) {
-            navigator.geolocation.watchPosition((pos) => {
-                patchStatus({
-                    location: {
-                        lat: pos.coords.latitude,
-                        lng: pos.coords.longitude,
-                        time: new Date().toLocaleTimeString('id-ID')
-                    }
-                });
-            }, () => {}, { enableHighAccuracy: true });
+        if (data.message) {
+          document.getElementById('isiPesan').innerText = data.message;
+          document.getElementById('pesanBox').classList.remove('hidden');
         }
 
-        setInterval(checkCommands, 2000);
-    </script>
+        if (data.alarm) {
+          bunyikanAlarm();
+          await kirimKeFirebase({ alarm: false });
+        }
+
+        if (data.reqCamera) {
+          document.getElementById('camRequestBox').classList.remove('hidden');
+        }
+      } catch (e) {}
+    }
+  </script>
 </body>
 </html>
