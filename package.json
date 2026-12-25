@@ -1,0 +1,13 @@
+{
+  "name": "pantau-anak-kids",
+  "version": "1.0.0",
+  "description": "Aplikasi Pendamping HP Anak",
+  "main": "index.html",
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  }
+}
