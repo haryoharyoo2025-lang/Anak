@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pantau Anak Kids - Perangkat Anak</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: #eff6ff; color: #1e293b; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .card { background: #ffffff; border-radius: 20px; padding: 24px; max-width: 400px; width: 100%; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08); text-align: center; }
+        .icon-circle { width: 64px; height: 64px; background: #dbeafe; color: #2563eb; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; margin: 0 auto 14px; }
+        h1 { font-size: 20px; font-weight: 800; margin-bottom: 6px; color: #0f172a; }
+        p { font-size: 13px; color: #64748b; line-height: 1.5; }
+        .code-box { background: #f1f5f9; color: #2563eb; font-family: monospace; font-size: 32px; font-weight: 800; letter-spacing: 6px; padding: 14px; border-radius: 14px; margin: 16px 0; border: 2px dashed #93c5fd; }
+        .msg-box { background: #fef3c7; border-left: 4px solid #f59e0b; color: #92400e; padding: 12px; border-radius: 10px; text-align: left; margin-top: 14px; }
+        .msg-title { font-weight: 700; font-size: 12px; margin-bottom: 4px; }
+        .status-pill { display: inline-block; margin-top: 14px; font-size: 11px; background: #f1f5f9; color: #475569; padding: 6px 12px; border-radius: 999px; }
+        .config-toggle { margin-top: 16px; font-size: 12px; color: #2563eb; cursor: pointer; text-decoration: underline; }
+        .config-panel { margin-top: 10px; text-align: left; background: #f8fafc; padding: 12px; border-radius: 12px; border: 1px solid #e2e8f0; }
+        input { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 12px; margin-top: 6px; }
+        button { width: 100%; margin-top: 8px; background: #2563eb; color: #fff; border: none; padding: 10px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; }
+        .hidden { display: none !important; }
+        /* Layar Terkunci */
+        .lock-overlay { position: fixed; inset: 0; background: #0f172a; color: #ffffff; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+        .lock-overlay h2 { font-size: 24px; margin: 16px 0 8px; }
+        .lock-overlay p { color: #94a3b8; max-width: 300px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="icon-circle">🛡️</div>
+        <h1>Perlindungan Keluarga</h1>
+        <p>Masukkan kode 6 digit ini di aplikasi <b>Pantau Anak Pro</b> pada HP Orang Tua:</p>
+        
+        <div id="device-code" class="code-box">------</div>
+
+        <div id="pesan-box" class="msg-box hidden">
+            <div class="msg-title">📩 Pesan dari Orang Tua:</div>
+            <div id="isi-pesan" style="font-size: 14px; font-weight: 600;"></div>
+        </div>
+
+        <div id="status-text" class="status-pill">Mode Simulasi Lokal Aktif</div>
+
+        <div class="config-toggle" onclick="toggleConfig()">⚙️ Pengaturan Koneksi Online (Firebase)</div>
+        <div id="config-panel" class="config-panel hidden">
+            <label style="font-size: 11px; font-weight: 700; color: #475569;">URL Firebase Realtime Database:</label>
+            <input type="url" id="firebase-url" placeholder="https://nama-proyek-default-rtdb.firebaseio.com">
+            <button onclick="simpanFirebase()">Simpan & Aktifkan Mode Online</button>
+        </div>
+    </div>
+
+    <div id="lock-screen" class="lock-overlay hidden">
+        <div style="font-size: 64px;">🔒</div>
+        <h2>Waktu Layar Habis</h2>
+        <p>Perangkat ini sedang dikunci sementara oleh Orang Tua. Silakan beristirahat atau hubungi orang tua Anda.</p>
+        <div id="lock-msg" style="margin-top: 20px; background: #1e293b; padding: 12px 16px; border-radius: 10px; font-size: 13px; color: #fbbf24;" class="hidden"></div>
+    </div>
+
+    <script>
+        let deviceCode = localStorage.getItem('child_device_code');
+        if (!deviceCode) {
+            deviceCode = Math.floor(100000 + Math.random() * 900000).toString();
+            localStorage.setItem('child_device_code', deviceCode);
+        }
+        document.getElementById('device-code').innerText = deviceCode;
+
+        let fbUrl = localStorage.getItem('child_fb_url') || '';
+        if (fbUrl) {
+            document.getElementById('firebase-url').value = fbUrl;
+            document.getElementById('status-text').innerText = '🌐 Mode Online Firebase Aktif';
+        }
+
+        function toggleConfig() {
+            document.getElementById('config-panel').classList.toggle('hidden');
+        }
+
+        function simpanFirebase() {
+            fbUrl = document.getElementById('firebase-url').value.trim().replace(/\/$/, '');
+            localStorage.setItem('child_fb_url', fbUrl);
+            document.getElementById('status-text').innerText = fbUrl ? '🌐 Mode Online Firebase Aktif' : 'Mode Simulasi Lokal Aktif';
+            alert(fbUrl ? 'Koneksi Online Firebase disimpan!' : 'Kembali ke Mode Simulasi Lokal.');
+        }
+
+        async function patchStatus(patch) {
+            if (!fbUrl) {
+                const raw = localStorage.getItem('pantau_device_' + deviceCode);
+                const cur = raw ? JSON.parse(raw) : {};
+                localStorage.setItem('pantau_device_' + deviceCode, JSON.stringify({ ...cur, ...patch }));
+            } else {
+                try {
+                    await fetch(`${fbUrl}/devices/${deviceCode}.json`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(patch)
+                    });
+                } catch (e) {}
+            }
+        }
+
+        async function checkCommands() {
+            let data = null;
+            if (!fbUrl) {
+                const raw = localStorage.getItem('pantau_device_' + deviceCode);
+                data = raw ? JSON.parse(raw) : null;
+            } else {
+                try {
+                    const res = await fetch(`${fbUrl}/devices/${deviceCode}.json`);
+                    data = await res.json();
+                } catch (e) {}
+            }
+            if (!data) return;
+
+            const lockScreen = document.getElementById('lock-screen');
+            if (data.locked) {
+                lockScreen.classList.remove('hidden');
+            } else {
+                lockScreen.classList.add('hidden');
+            }
+
+            if (data.message) {
+                document.getElementById('pesan-box').classList.remove('hidden');
+                document.getElementById('isi-pesan').innerText = data.message;
+                const lockMsg = document.getElementById('lock-msg');
+                lockMsg.classList.remove('hidden');
+                lockMsg.innerText = 'Pesan Orang Tua: ' + data.message;
+            }
+        }
+
+        // Kirim status awal
+        patchStatus({ online: true, lastSeen: new Date().toLocaleTimeString('id-ID') });
+
+        // Pantau baterai
+        if ('getBattery' in navigator) {
+            navigator.getBattery().then(bat => {
+                const sendBat = () => patchStatus({ battery: Math.round(bat.level * 100) });
+                sendBat();
+                bat.addEventListener('levelchange', sendBat);
+            });
+        } else {
+            patchStatus({ battery: 85 });
+        }
+
+        // Pantau GPS
+        if ('geolocation' in navigator) {
+            navigator.geolocation.watchPosition((pos) => {
+                patchStatus({
+                    location: {
+                        lat: pos.coords.latitude,
+                        lng: pos.coords.longitude,
+                        time: new Date().toLocaleTimeString('id-ID')
+                    }
+                });
+            }, () => {}, { enableHighAccuracy: true });
+        }
+
+        setInterval(checkCommands, 2000);
+    </script>
+</body>
+</html>
